@@ -46,6 +46,12 @@ const cameraMoves = [
   "Crane Sweep",
 ];
 
+const modelPresets = [
+  { label: "VEO 3.1 Ultra", value: "veo-3.1-ultra" },
+  { label: "VEO 3.1 Pro", value: "veo-3.1-pro" },
+  { label: "VEO 3.1 Fast", value: "veo-3.1-fast" },
+];
+
 const aspectToClass = (value) => (value ? value.replace(/[^0-9]/g, "_") : "16_9");
 
 function App() {
@@ -61,6 +67,9 @@ function App() {
   const [colorMood, setColorMood] = useState(colorMoods[0].label);
   const [cameraMove, setCameraMove] = useState(cameraMoves[1]);
   const [grain, setGrain] = useState(12);
+  const [fps, setFps] = useState(24);
+  const [modelVersion, setModelVersion] = useState(modelPresets[1].value);
+  const [guidance, setGuidance] = useState(12);
   const [isGenerating, setIsGenerating] = useState(false);
   const [imageFileName, setImageFileName] = useState("");
   const [previewStatus, setPreviewStatus] = useState("Ready");
@@ -104,6 +113,9 @@ function App() {
       colorMood,
       cameraMove,
       grain,
+      fps,
+      modelVersion,
+      guidance,
       // image: (nanti tinggal kamu kirim file / url di sini)
     };
 
@@ -136,6 +148,9 @@ function App() {
     setColorMood(colorMoods[0].label);
     setCameraMove(cameraMoves[1]);
     setGrain(12);
+    setFps(24);
+    setModelVersion(modelPresets[1].value);
+    setGuidance(12);
     setImageFileName("");
     setPreviewStatus("Ready");
     setPreviewJob(null);
@@ -517,6 +532,12 @@ function App() {
                         <span className="ai-pill">
                           Grain {previewJob?.grain ?? grain}%
                         </span>
+                        <span className="ai-pill">
+                          {previewJob?.modelVersion || modelVersion}
+                        </span>
+                        <span className="ai-pill">
+                          {previewJob?.fps ?? fps} fps
+                        </span>
                       </div>
                       {previewJob?.styles?.length > 0 && (
                         <div className="ai-preview-tags">
@@ -537,6 +558,54 @@ function App() {
                     <p>Belum ada video. Isi prompt dan klik “Generate Video”.</p>
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+
+          <div className="ai-card ai-advanced-card">
+            <div className="ai-card-header">
+              <h2>Advanced Settings</h2>
+              <span className="ai-badge subtle">Fine control</span>
+            </div>
+            <div className="ai-field">
+              <label className="ai-label">Target Model</label>
+              <select
+                className="ai-select"
+                value={modelVersion}
+                onChange={(e) => setModelVersion(e.target.value)}
+              >
+                {modelPresets.map((model) => (
+                  <option key={model.value} value={model.value}>
+                    {model.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="ai-field">
+              <label className="ai-label">Frames per second</label>
+              <div className="ai-range-row">
+                <input
+                  type="range"
+                  min="12"
+                  max="60"
+                  step="6"
+                  value={fps}
+                  onChange={(e) => setFps(Number(e.target.value))}
+                />
+                <span className="ai-range-value">{fps} fps</span>
+              </div>
+            </div>
+            <div className="ai-field">
+              <label className="ai-label">Guidance Scale</label>
+              <div className="ai-range-row">
+                <input
+                  type="range"
+                  min="1"
+                  max="20"
+                  value={guidance}
+                  onChange={(e) => setGuidance(Number(e.target.value))}
+                />
+                <span className="ai-range-value">{guidance}</span>
               </div>
             </div>
           </div>

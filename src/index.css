@@ -258,6 +258,10 @@ body {
   border-color: var(--card-border-strong);
 }
 
+.ai-advanced-card {
+  background: linear-gradient(140deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.75));
+}
+
 .ai-card-header {
   display: flex;
   align-items: center;
