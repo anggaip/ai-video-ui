@@ -15,6 +15,39 @@ const stylePresets = [
   "Sketch",
 ];
 
+const colorMoods = [
+  {
+    label: "Neon Pulse",
+    tagline: "Magenta x Cyan glow",
+    gradient: "linear-gradient(135deg, #f472b6, #22d3ee)",
+  },
+  {
+    label: "Golden Hour",
+    tagline: "Soft amber haze",
+    gradient: "linear-gradient(135deg, #fbbf24, #fb923c)",
+  },
+  {
+    label: "Midnight Steel",
+    tagline: "Cool sci-fi teal",
+    gradient: "linear-gradient(135deg, #38bdf8, #6366f1)",
+  },
+  {
+    label: "Analog Dream",
+    tagline: "Muted film grains",
+    gradient: "linear-gradient(135deg, #f5d0fe, #e879f9)",
+  },
+];
+
+const cameraMoves = [
+  "Locked-Off",
+  "Slow Dolly",
+  "Orbit",
+  "Handheld",
+  "Crane Sweep",
+];
+
+const aspectToClass = (value) => (value ? value.replace(/[^0-9]/g, "_") : "16_9");
+
 function App() {
   const [mode, setMode] = useState(MODE.TEXT);
   const [prompt, setPrompt] = useState("");
@@ -25,6 +58,9 @@ function App() {
   const [motion, setMotion] = useState(60);
   const [seed, setSeed] = useState("");
   const [selectedStyles, setSelectedStyles] = useState(["Cinematic"]);
+  const [colorMood, setColorMood] = useState(colorMoods[0].label);
+  const [cameraMove, setCameraMove] = useState(cameraMoves[1]);
+  const [grain, setGrain] = useState(12);
   const [isGenerating, setIsGenerating] = useState(false);
   const [imageFileName, setImageFileName] = useState("");
   const [previewStatus, setPreviewStatus] = useState("Ready");
@@ -65,6 +101,9 @@ function App() {
       motion,
       seed: seed || null,
       styles: selectedStyles,
+      colorMood,
+      cameraMove,
+      grain,
       // image: (nanti tinggal kamu kirim file / url di sini)
     };
 
@@ -94,10 +133,18 @@ function App() {
     setMotion(60);
     setSeed("");
     setSelectedStyles(["Cinematic"]);
+    setColorMood(colorMoods[0].label);
+    setCameraMove(cameraMoves[1]);
+    setGrain(12);
     setImageFileName("");
     setPreviewStatus("Ready");
     setPreviewJob(null);
   };
+
+  const previewDuration = previewJob?.duration ?? duration;
+  const previewResolution = previewJob?.resolution ?? resolution;
+  const previewAspect = previewJob?.aspect ?? aspect;
+  const previewAspectClass = aspectToClass(previewAspect);
 
   return (
     <div className="ai-app">
@@ -123,6 +170,29 @@ function App() {
           </button>
         </div>
       </header>
+
+      <section className="ai-meta-band">
+        <div className="ai-meta-card">
+          <span className="ai-meta-label">Shots Rendered Today</span>
+          <strong className="ai-meta-value">2,184</strong>
+          <span className="ai-meta-delta">+18% vs yesterday</span>
+        </div>
+        <div className="ai-meta-card">
+          <span className="ai-meta-label">Look Presets Saved</span>
+          <strong className="ai-meta-value">36</strong>
+          <span className="ai-meta-delta">Studio Library</span>
+        </div>
+        <div className="ai-meta-card wide">
+          <span className="ai-meta-label">Creative Console</span>
+          <strong className="ai-meta-hero">
+            Build stylized videos with palette + motion controls
+          </strong>
+          <p>
+            Blend text or reference image, then fine-tune camera moves, mood, and
+            texture in one panel.
+          </p>
+        </div>
+      </section>
 
       {/* Mode Switcher */}
       <div className="ai-mode-switcher">
@@ -318,6 +388,71 @@ function App() {
               </div>
             </div>
 
+            {/* Creative Controls */}
+            <div className="ai-card ai-card-creative">
+              <div className="ai-card-header">
+                <h2>Creative Styling</h2>
+                <span className="ai-badge subtle">Step 3</span>
+              </div>
+
+              <div className="ai-field">
+                <label className="ai-label">Look Palette</label>
+                <div className="ai-mood-grid">
+                  {colorMoods.map((mood) => (
+                    <button
+                      key={mood.label}
+                      type="button"
+                      className={`ai-mood-card ${
+                        colorMood === mood.label ? "active" : ""
+                      }`}
+                      onClick={() => setColorMood(mood.label)}
+                    >
+                      <span
+                        className="ai-mood-spark"
+                        style={{ backgroundImage: mood.gradient }}
+                      />
+                      <div>
+                        <div className="ai-mood-name">{mood.label}</div>
+                        <div className="ai-mood-copy">{mood.tagline}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="ai-field">
+                <label className="ai-label">Camera Move</label>
+                <div className="ai-chips compact">
+                  {cameraMoves.map((move) => (
+                    <button
+                      key={move}
+                      type="button"
+                      className={`ai-chip ${
+                        cameraMove === move ? "active" : ""
+                      }`}
+                      onClick={() => setCameraMove(move)}
+                    >
+                      {move}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="ai-field">
+                <label className="ai-label">Texture Grain</label>
+                <div className="ai-range-row">
+                  <input
+                    type="range"
+                    min="0"
+                    max="30"
+                    value={grain}
+                    onChange={(e) => setGrain(Number(e.target.value))}
+                  />
+                  <span className="ai-range-value">{grain}%</span>
+                </div>
+              </div>
+            </div>
+
             {/* Generate Button */}
             <div className="ai-generate-row">
               <button
@@ -353,7 +488,7 @@ function App() {
               </span>
             </div>
 
-            <div className={`ai-preview-frame aspect-${aspect.replace(":", "_")}`}>
+            <div className={`ai-preview-frame aspect-${previewAspectClass}`}>
               <div className="ai-preview-inner">
                 {previewStatus === "Generating..." && (
                   <div className="ai-preview-loader">
@@ -370,7 +505,18 @@ function App() {
                         {mode === MODE.TEXT ? "Generated from prompt" : "Generated from image"}
                       </div>
                       <div className="ai-preview-subtitle">
-                        {duration}s • {resolution.toUpperCase()} • {aspect}
+                        {previewDuration}s • {previewResolution.toUpperCase()} • {previewAspect}
+                      </div>
+                      <div className="ai-preview-traits">
+                        <span className="ai-pill">
+                          {previewJob?.colorMood || colorMood}
+                        </span>
+                        <span className="ai-pill">
+                          {previewJob?.cameraMove || cameraMove}
+                        </span>
+                        <span className="ai-pill">
+                          Grain {previewJob?.grain ?? grain}%
+                        </span>
                       </div>
                       {previewJob?.styles?.length > 0 && (
                         <div className="ai-preview-tags">
